@@ -203,7 +203,8 @@
     background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E4A58' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 16px center;padding-right:44px;
   }
-  .field select:invalid{color:#9b8a90}   /* grey while the prompt is shown */
+  .field select{color:var(--plum)}
+  .field select option{color:var(--plum);background:#fff}   /* brand shade, not grey */
   .err{color:#c0392b;font-size:13px;margin-top:6px;display:none}
   .err.show{display:block}
   .phone-row{display:flex;gap:10px}
@@ -385,7 +386,7 @@
         <div class="field">
           <label for="city">City</label>
           <select id="city" name="city" required>
-            <option value="" disabled selected>Select your city</option>
+            <option value="" selected>Select your city</option>
             <option value="Bengaluru">Bengaluru</option>
           </select>
           <div class="err" id="err-city">Please select your city.</div>
