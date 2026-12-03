@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ReMind — A 2-minute cognitive check-in</title>
-<meta name="description" content="A gentle 2-minute check-in from ReMind, a 6-week psychologist-led cognitive wellness program for women navigating perimenopause and menopause. A pilot by MyStree, Bengaluru." />
+<meta name="description" content="A gentle 2-minute check-in from ReMind, a 6-week psychologist-led cognitive wellness program for women. A pilot by MyStree, Bengaluru." />
 
 <!-- Open Graph / social preview for the Meta ad click-through -->
 <meta property="og:title" content="Rediscover what your mind can do — ReMind" />
-<meta property="og:description" content="Take a gentle 2-minute check-in and see how ReMind can support you through perimenopause and menopause." />
+<meta property="og:description" content="Take a gentle 2-minute check-in and see how ReMind can support your memory, focus and calm." />
 <meta property="og:type" content="website" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -281,7 +281,7 @@
 
 <!-- ============ NAV ============ -->
 <header class="nav">
-  <a class="brand" href="#" onclick="goTo('hero');return false;" aria-label="ReMind home">
+  <a class="brand" href="#" onclick="goTo('info');return false;" aria-label="ReMind home">
     <!-- woman silhouette mark -->
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M14 10c3-3 8-4 12-2 5 2 8 7 7 13-1 4-4 6-3 10 1 3 4 4 4 8 0 0-6 1-12 1-4 0-8-1-8-1 0-5 3-7 4-11 1-3-1-5-3-7-3-3-4-8-1-11z" fill="#6E1D2E"/>
@@ -301,12 +301,12 @@
 
 <main>
 
-  <!-- ============ SCREEN: HERO ============ -->
-  <section id="hero" class="screen active">
+  <!-- ============ SCREEN: HERO (kept for reference / logo home; ad lands on #info) ============ -->
+  <section id="hero" class="screen">
     <div class="hero">
       <p class="eyebrow">A pilot program by MyStree</p>
       <h1>Rediscover what your <em>mind</em> can do</h1>
-      <p class="sub">A gentle 2-minute check-in to see how ReMind can support you through perimenopause and menopause.</p>
+      <p class="sub">A gentle 2-minute check-in from ReMind — a cognitive wellness program for women.</p>
       <div class="start-row">
         <button class="btn btn-primary" onclick="startCheckin()">Start the 2-minute check-in &nbsp;→</button>
       </div>
@@ -352,16 +352,16 @@
     </div>
   </section>
 
-  <!-- ============ SCREEN: ABOUT YOU ============ -->
-  <section id="info" class="screen">
+  <!-- ============ SCREEN: ABOUT YOU (default landing from the ad) ============ -->
+  <section id="info" class="screen active">
     <div class="progress-wrap">
       <div class="progress-top"><span class="step">Step 1 of 2 · About you</span><span class="count">&nbsp;</span></div>
       <div class="bar"><i id="bar-info" style="width:15%"></i></div>
     </div>
     <div class="card">
-      <p class="eyebrow">Let's start with the basics</p>
-      <h2>A little about you</h2>
-      <p class="lede">So the ReMind team can send you your spot and the program details. We keep this private.</p>
+      <p class="eyebrow">A 2-minute check-in</p>
+      <h2>Let's get to know you</h2>
+      <p class="lede">ReMind is a cognitive wellness program for women — for sharper memory, better focus and a calmer mind. First, a few details so we can save your spot.</p>
 
       <form id="info-form" novalidate>
         <div class="field">
@@ -386,7 +386,6 @@
         </div>
 
         <div class="card-actions">
-          <button type="button" class="back-link" onclick="goTo('hero')">← Back</button>
           <div class="spacer"></div>
           <button type="submit" class="btn btn-primary">Continue &nbsp;→</button>
         </div>
@@ -424,11 +423,11 @@
       </div>
       <p class="eyebrow">Thank you, <span id="done-name">friend</span></p>
       <h2>You've taken the <em>first step</em></h2>
-      <p>What you're noticing is real, and you're far from alone. ReMind is a 6-week, psychologist-led program built exactly for this chapter — with short videos, gentle activities and a warm community of women walking the same path.</p>
+      <p>ReMind is a 6-week, psychologist-led cognitive wellness program for women — with short videos, gentle activities and a warm community, to help you feel sharper, calmer and more in control.</p>
       <p>Register below to save your spot in the pilot and get the program details on WhatsApp.</p>
       <div class="cta-row">
         <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/" target="_blank" rel="noopener">Register for ReMind &nbsp;→</a>
-        <button class="back-link" onclick="goTo('hero')">Back to start</button>
+        <button class="back-link" onclick="goTo('info')">Start over</button>
       </div>
       <p class="fineprint">This check-in is a gentle reflection, not a medical or diagnostic test, and your answers are not a score. For symptoms that persist or disrupt your day, please speak with a qualified health professional.</p>
     </div>
@@ -466,6 +465,7 @@ const QUESTIONS = [
 const LETTERS = ['A','B','C','D'];
 
 const state = {
+  leadId:null,       // set once contact details are captured
   name:'', phone:'', city:'',
   answers:{},        // { q1:'Sometimes', ... }
   current:0,         // current question index
@@ -484,6 +484,10 @@ function startCheckin(){ goTo('info'); }
 document.getElementById('info-form').addEventListener('submit', function(e){
   e.preventDefault();
   if(validateInfo()){
+    // Capture the lead AS SOON AS we have contact details, so someone who
+    // drops off mid-assessment is still a usable lead.
+    state.leadId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+    saveLead(currentLead('partial'));
     renderQuestion();
     goTo('questions');
   }
@@ -598,28 +602,53 @@ function prevQuestion(){
 
 /* ---------- Completion ---------- */
 function finish(){
-  const lead = {
-    name: state.name,
-    phone: '+91' + state.phone,
-    city: state.city,
-    answers: state.answers,
-    submittedAt: new Date().toISOString(),
-    source: 'meta-ad-remind-checkin',
-  };
-  submitLead(lead);
-
+  saveLead(currentLead('completed'));
   document.getElementById('done-name').textContent = state.name.split(' ')[0] || 'friend';
   goTo('done');
 }
 
-/* ============================================================
-   submitLead — the ONE place to wire up where leads are stored.
-   ------------------------------------------------------------
-   Right now (prototype): logs to the console and keeps a copy in
-   the browser's localStorage so nothing is lost while testing.
+/* Build the lead record for the current state. */
+function currentLead(status){
+  return {
+    leadId: state.leadId,
+    name: state.name,
+    phone: '+91' + state.phone,
+    city: state.city,
+    answers: state.answers,
+    status: status,            // 'partial' = contact saved; 'completed' = finished the 5 questions
+    updatedAt: new Date().toISOString(),
+    source: 'meta-ad-remind-checkin',
+  };
+}
 
-   To send leads to a real destination later, replace the body
-   below with a fetch() to your endpoint, e.g.:
+/* Persist locally (upsert by leadId so the partial lead isn't duplicated
+   when the same person later completes) and forward to the endpoint hook. */
+function saveLead(lead){
+  try{
+    const all = JSON.parse(localStorage.getItem('remind_leads') || '[]');
+    const i = all.findIndex(l => l.leadId === lead.leadId);
+    if(i >= 0) all[i] = lead; else all.push(lead);
+    localStorage.setItem('remind_leads', JSON.stringify(all));
+  }catch(err){
+    console.warn('Could not store lead locally:', err);
+  }
+  submitLead(lead);
+}
+
+/* ============================================================
+   submitLead — the ONE place to wire up your real destination.
+   ------------------------------------------------------------
+   Called TWICE per person, both carrying the same `leadId`:
+     1. status:'partial'   right after name / phone / city
+                           (so a drop-off is still a captured lead)
+     2. status:'completed' after the 5 questions are answered
+
+   Right now (prototype): just logs to the console. Local copies are
+   already kept in localStorage by saveLead() above, so nothing is lost
+   while testing.
+
+   To send leads somewhere you can collect them, replace the body below
+   with a fetch() to your endpoint, e.g.:
 
      return fetch('https://YOUR-ENDPOINT', {
        method:'POST',
@@ -627,17 +656,12 @@ function finish(){
        body: JSON.stringify(lead)
      });
 
-   (Google Apps Script web-app URL, Formspree, a webhook, etc.)
+   Your endpoint can upsert on `leadId`: the 'partial' call creates the
+   row, the 'completed' call fills in the answers.
+   (Works with a Google Apps Script web-app URL, Formspree, a webhook, etc.)
    ============================================================ */
 function submitLead(lead){
-  try{
-    console.log('[ReMind lead]', lead);
-    const all = JSON.parse(localStorage.getItem('remind_leads') || '[]');
-    all.push(lead);
-    localStorage.setItem('remind_leads', JSON.stringify(all));
-  }catch(err){
-    console.warn('Could not store lead locally:', err);
-  }
+  console.log('[ReMind lead]', lead.status, lead);
 }
 </script>
 </body>
