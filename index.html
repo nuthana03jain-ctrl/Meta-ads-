@@ -184,7 +184,7 @@
   .field{margin-bottom:20px}
   .field label{display:block;font-weight:600;font-size:15px;margin-bottom:8px;color:var(--plum)}
   .field .hint{font-weight:400;color:var(--plum-soft);font-size:13px}
-  .field input{
+  .field input, .field select{
     width:100%;
     font-family:'Figtree',sans-serif;
     font-size:17px;
@@ -195,8 +195,15 @@
     background:var(--cream);
     transition:border .2s, box-shadow .2s;
   }
-  .field input:focus{outline:none;border-color:var(--burgundy);box-shadow:0 0 0 4px rgba(110,29,46,.1);background:#fff}
-  .field input.invalid{border-color:#c0392b;box-shadow:0 0 0 4px rgba(192,57,43,.1)}
+  .field input:focus, .field select:focus{outline:none;border-color:var(--burgundy);box-shadow:0 0 0 4px rgba(110,29,46,.1);background:#fff}
+  .field input.invalid, .field select.invalid{border-color:#c0392b;box-shadow:0 0 0 4px rgba(192,57,43,.1)}
+  /* dropdown arrow + placeholder look */
+  .field select{
+    appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E4A58' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center;padding-right:44px;
+  }
+  .field select:invalid{color:#9b8a90}   /* grey while the prompt is shown */
   .err{color:#c0392b;font-size:13px;margin-top:6px;display:none}
   .err.show{display:block}
   .phone-row{display:flex;gap:10px}
@@ -355,14 +362,14 @@
       <div class="bar"><i id="bar-info" style="width:15%"></i></div>
     </div>
     <div class="card">
-      <p class="eyebrow">2 minutes · Just for women</p>
+      <p class="eyebrow">A no-cost pilot program · for women</p>
       <h2>What's your <em>Mind Score</em>?</h2>
-      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a pilot program for women. Pop in your details and let's begin 👇</p>
+      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a no-cost pilot program for women in Bengaluru. Pop in your details and let's begin 👇</p>
 
       <form id="info-form" novalidate>
         <div class="field">
           <label for="name">Full name</label>
-          <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Ananya Rao" />
+          <input type="text" id="name" name="name" autocomplete="name" placeholder="" />
           <div class="err" id="err-name">Please enter your name.</div>
         </div>
 
@@ -377,8 +384,11 @@
 
         <div class="field">
           <label for="city">City</label>
-          <input type="text" id="city" name="city" autocomplete="address-level2" placeholder="e.g. Bengaluru" />
-          <div class="err" id="err-city">Please enter your city.</div>
+          <select id="city" name="city" required>
+            <option value="" disabled selected>Select your city</option>
+            <option value="Bengaluru">Bengaluru</option>
+          </select>
+          <div class="err" id="err-city">Please select your city.</div>
         </div>
 
         <div class="card-actions">
