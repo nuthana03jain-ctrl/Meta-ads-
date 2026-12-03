@@ -292,7 +292,7 @@
     <a href="https://my-stree.com/remind/" target="_blank" rel="noopener">The program</a>
     <a href="https://my-stree.com/" target="_blank" rel="noopener">MyStree</a>
   </nav>
-  <a class="btn btn-primary btn-sm" href="https://my-stree.com/remind/" target="_blank" rel="noopener">Join ReMind</a>
+  <a class="btn btn-primary btn-sm" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind</a>
 </header>
 
 <main>
@@ -355,9 +355,9 @@
       <div class="bar"><i id="bar-info" style="width:15%"></i></div>
     </div>
     <div class="card">
-      <p class="eyebrow">Free · 2 minutes · Just for women</p>
+      <p class="eyebrow">2 minutes · Just for women</p>
       <h2>What's your <em>Mind Score</em>?</h2>
-      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a <strong>free pilot program</strong> for women. Pop in your details and let's begin 👇</p>
+      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a pilot program for women. Pop in your details and let's begin 👇</p>
 
       <form id="info-form" novalidate>
         <div class="field">
@@ -417,11 +417,11 @@
       <p class="eyebrow" id="done-name-row">Your result, <span id="done-name">friend</span></p>
       <div class="result-emoji" id="result-emoji">✨</div>
       <h2 id="result-title">Amazing Mind</h2>
-      <div class="score-pill" id="score-pill">Mind Score: <strong id="score-num">12</strong><span>/12</span></div>
+      <div class="score-pill" id="score-pill">Mind Score: <strong id="score-num">10</strong><span>/10</span></div>
       <p id="result-message">Your result message.</p>
       <p id="result-personal" class="result-personal">Personal line.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/" target="_blank" rel="noopener">Join ReMind — it's free &nbsp;→</a>
+        <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
         <button class="back-link" onclick="goTo('info')">Start over</button>
       </div>
       <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
@@ -469,26 +469,27 @@ const state = {
 };
 
 /* ---- Scoring (internal) ----
-   Questions 1-4 are scored A=3, B=2, C=1, D=0  (i.e. 3 - option index).
+   Questions 1-4 are scored A=2.5, B=2, C=1, D=0 (by option index).
    Question 5 is NOT scored — it personalises the result message.
-   Total runs 0-12. */
+   Total runs 0-10 (half points possible). */
 const SCORED_IDS = ['q1','q2','q3','q4'];
+const POINTS = [2.5, 2, 1, 0];   // A, B, C, D
 
 const BANDS = [
-  { min:10, emoji:'✨', title:'Amazing Mind',
+  { min:9, emoji:'✨', title:'Amazing Mind',
     msg:"Wow, your mind is in great shape! ReMind can help you keep it that way, with fun brain games, simple strategies and a supportive community. Want to join us?" },
-  { min:7,  emoji:'🌿', title:'Doing Well',
+  { min:6, emoji:'🌿', title:'Doing Well',
     msg:"You're doing well! Like most of us, you have a few busy-brain moments. ReMind gives you easy tools to feel sharper every day. Come join us!" },
-  { min:4,  emoji:'🌱', title:'Room to Grow',
+  { min:3, emoji:'🌱', title:'Room to Grow',
     msg:"Life can get busy, and your mind feels it sometimes. That's very common! ReMind is designed for exactly this. Let's grow together." },
-  { min:0,  emoji:'💛', title:'ReMind Is for You',
+  { min:0, emoji:'💛', title:'ReMind Is for You',
     msg:"Don't worry, you're not alone. Many women feel this way. ReMind is made just for you, with gentle support, simple strategies and expert guidance. We'd love to have you." },
 ];
 
 const PERSONAL = {
   'Memory':    'And yes, we have a full week on memory!',
   'Focus':     "You'll love our focus games and strategies!",
-  'Calm mind': 'Our stress week is made for you!',
+  'Calm mind': "We've got plenty to help you feel calmer!",
   'Sleep':     'We cover sleep too, in our final week!',
 };
 
@@ -497,12 +498,14 @@ function computeScore(){
   QUESTIONS.forEach(q=>{
     if(SCORED_IDS.includes(q.id)){
       const idx = q.options.indexOf(state.answers[q.id]);
-      if(idx >= 0) total += (3 - idx);   // A=3 … D=0
+      if(idx >= 0) total += POINTS[idx];   // A=2.5 … D=0
     }
   });
   return total;
 }
 function bandFor(score){ return BANDS.find(b => score >= b.min) || BANDS[BANDS.length-1]; }
+/* show 8 not 8.0, but keep 6.5 */
+function fmtScore(n){ return Number.isInteger(n) ? String(n) : String(n); }
 
 /* ---------- screen navigation ---------- */
 function goTo(id){
@@ -649,7 +652,7 @@ function renderResult(score, band){
   document.getElementById('done-name').textContent   = state.name.split(' ')[0] || 'friend';
   document.getElementById('result-emoji').textContent = band.emoji;
   document.getElementById('result-title').textContent = band.title;
-  document.getElementById('score-num').textContent    = score;
+  document.getElementById('score-num').textContent    = fmtScore(score);
   document.getElementById('result-message').textContent = band.msg;
 
   // personal touch from question 5
