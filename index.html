@@ -59,14 +59,8 @@
     padding:22px 28px;
   }
   .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-  .brand svg{width:34px;height:34px;flex:none}
-  .brand span{
-    font-family:'Playfair Display', serif;
-    font-weight:700;
-    font-size:28px;
-    color:var(--burgundy);
-    letter-spacing:.2px;
-  }
+  .brand img{height:42px;width:auto;display:block}
+  @media(max-width:480px){ .brand img{height:34px} }
   .nav-links{display:flex;gap:30px;align-items:center}
   .nav-links a{
     text-decoration:none;
@@ -249,19 +243,27 @@
   }
   .back-link:hover{color:var(--plum)}
 
-  /* completion */
-  .done{text-align:center;max-width:640px;margin:56px auto 0;padding:0 8px}
-  .done .check{
-    width:84px;height:84px;margin:0 auto 26px;border-radius:50%;
-    background:var(--rose-tint);display:grid;place-items:center;
-    box-shadow:0 0 0 10px rgba(243,230,234,.5);
-  }
+  .card h2 em{font-style:italic;font-weight:600}
+
+  /* result / completion */
+  .done{text-align:center;max-width:640px;margin:48px auto 0;padding:0 8px;animation:pop .5s ease both}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .result-emoji{font-size:64px;line-height:1;margin:6px auto 14px;animation:rise .6s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
   .done h2{
     font-family:'Playfair Display',serif;font-weight:700;
-    font-size:clamp(30px,5vw,46px);line-height:1.08;margin-bottom:18px;
+    font-size:clamp(30px,5vw,46px);line-height:1.08;margin-bottom:16px;
   }
   .done h2 em{font-style:italic}
+  .score-pill{
+    display:inline-flex;align-items:baseline;gap:4px;
+    background:var(--plum);color:#fff;border-radius:999px;
+    padding:9px 20px;font-size:16px;margin-bottom:22px;
+  }
+  .score-pill strong{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+  .score-pill span{opacity:.6;font-size:14px}
   .done p{color:var(--plum-soft);font-size:clamp(16px,2vw,19px);max-width:46ch;margin:0 auto 14px}
+  .result-personal{font-weight:600;color:var(--burgundy)!important}
   .done .cta-row{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px}
   .done .fineprint{font-size:13px;color:var(--plum-soft);opacity:.85;max-width:44ch;margin:30px auto 0;line-height:1.5}
 
@@ -282,13 +284,7 @@
 <!-- ============ NAV ============ -->
 <header class="nav">
   <a class="brand" href="#" onclick="goTo('info');return false;" aria-label="ReMind home">
-    <!-- woman silhouette mark -->
-    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M14 10c3-3 8-4 12-2 5 2 8 7 7 13-1 4-4 6-3 10 1 3 4 4 4 8 0 0-6 1-12 1-4 0-8-1-8-1 0-5 3-7 4-11 1-3-1-5-3-7-3-3-4-8-1-11z" fill="#6E1D2E"/>
-      <circle cx="31" cy="16" r="2.4" fill="#C98A2E"/>
-      <path d="M29.5 16h3M31 14.5v3" stroke="#FBEFEE" stroke-width="1.1" stroke-linecap="round"/>
-    </svg>
-    <span>ReMind</span>
+    <img src="assets/logo.png" alt="ReMind" />
   </a>
   <nav class="nav-links">
     <a href="https://my-stree.com/remind/" target="_blank" rel="noopener">Why ReMind</a>
@@ -359,9 +355,9 @@
       <div class="bar"><i id="bar-info" style="width:15%"></i></div>
     </div>
     <div class="card">
-      <p class="eyebrow">A 2-minute check-in</p>
-      <h2>Let's get to know you</h2>
-      <p class="lede">ReMind is a cognitive wellness program for women — for sharper memory, better focus and a calmer mind. First, a few details so we can save your spot.</p>
+      <p class="eyebrow">Free · 2 minutes · Just for women</p>
+      <h2>What's your <em>Mind Score</em>?</h2>
+      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a <strong>free pilot program</strong> for women. Pop in your details and let's begin 👇</p>
 
       <form id="info-form" novalidate>
         <div class="field">
@@ -415,21 +411,20 @@
     </div>
   </section>
 
-  <!-- ============ SCREEN: DONE ============ -->
+  <!-- ============ SCREEN: RESULT ============ -->
   <section id="done" class="screen">
     <div class="done">
-      <div class="check" aria-hidden="true">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6E1D2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-      </div>
-      <p class="eyebrow">Thank you, <span id="done-name">friend</span></p>
-      <h2>You've taken the <em>first step</em></h2>
-      <p>ReMind is a 6-week, psychologist-led cognitive wellness program for women — with short videos, gentle activities and a warm community, to help you feel sharper, calmer and more in control.</p>
-      <p>Register below to save your spot in the pilot and get the program details on WhatsApp.</p>
+      <p class="eyebrow" id="done-name-row">Your result, <span id="done-name">friend</span></p>
+      <div class="result-emoji" id="result-emoji">✨</div>
+      <h2 id="result-title">Amazing Mind</h2>
+      <div class="score-pill" id="score-pill">Mind Score: <strong id="score-num">12</strong><span>/12</span></div>
+      <p id="result-message">Your result message.</p>
+      <p id="result-personal" class="result-personal">Personal line.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/" target="_blank" rel="noopener">Register for ReMind &nbsp;→</a>
+        <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/" target="_blank" rel="noopener">Join ReMind — it's free &nbsp;→</a>
         <button class="back-link" onclick="goTo('info')">Start over</button>
       </div>
-      <p class="fineprint">This check-in is a gentle reflection, not a medical or diagnostic test, and your answers are not a score. For symptoms that persist or disrupt your day, please speak with a qualified health professional.</p>
+      <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
     </div>
   </section>
 
@@ -468,8 +463,46 @@ const state = {
   leadId:null,       // set once contact details are captured
   name:'', phone:'', city:'',
   answers:{},        // { q1:'Sometimes', ... }
+  score:null,        // 0-12, from questions 1-4
+  band:null,         // result band title
   current:0,         // current question index
 };
+
+/* ---- Scoring (internal) ----
+   Questions 1-4 are scored A=3, B=2, C=1, D=0  (i.e. 3 - option index).
+   Question 5 is NOT scored — it personalises the result message.
+   Total runs 0-12. */
+const SCORED_IDS = ['q1','q2','q3','q4'];
+
+const BANDS = [
+  { min:10, emoji:'✨', title:'Amazing Mind',
+    msg:"Wow, your mind is in great shape! ReMind can help you keep it that way, with fun brain games, simple strategies and a supportive community. Want to join us?" },
+  { min:7,  emoji:'🌿', title:'Doing Well',
+    msg:"You're doing well! Like most of us, you have a few busy-brain moments. ReMind gives you easy tools to feel sharper every day. Come join us!" },
+  { min:4,  emoji:'🌱', title:'Room to Grow',
+    msg:"Life can get busy, and your mind feels it sometimes. That's very common! ReMind is designed for exactly this. Let's grow together." },
+  { min:0,  emoji:'💛', title:'ReMind Is for You',
+    msg:"Don't worry, you're not alone. Many women feel this way. ReMind is made just for you, with gentle support, simple strategies and expert guidance. We'd love to have you." },
+];
+
+const PERSONAL = {
+  'Memory':    'And yes, we have a full week on memory!',
+  'Focus':     "You'll love our focus games and strategies!",
+  'Calm mind': 'Our stress week is made for you!',
+  'Sleep':     'We cover sleep too, in our final week!',
+};
+
+function computeScore(){
+  let total = 0;
+  QUESTIONS.forEach(q=>{
+    if(SCORED_IDS.includes(q.id)){
+      const idx = q.options.indexOf(state.answers[q.id]);
+      if(idx >= 0) total += (3 - idx);   // A=3 … D=0
+    }
+  });
+  return total;
+}
+function bandFor(score){ return BANDS.find(b => score >= b.min) || BANDS[BANDS.length-1]; }
 
 /* ---------- screen navigation ---------- */
 function goTo(id){
@@ -566,7 +599,7 @@ function renderQuestion(){
 
   // next button label + enabled state
   const next = document.getElementById('q-next');
-  next.textContent = state.current === QUESTIONS.length-1 ? 'Finish & continue  →' : 'Next  →';
+  next.textContent = state.current === QUESTIONS.length-1 ? 'See my Mind Score  ✨' : 'Next  →';
   next.disabled = !state.answers[q.id];
 }
 
@@ -602,9 +635,28 @@ function prevQuestion(){
 
 /* ---------- Completion ---------- */
 function finish(){
+  const score = computeScore();
+  const band  = bandFor(score);
+  state.score = score;
+  state.band  = band.title;
+
   saveLead(currentLead('completed'));
-  document.getElementById('done-name').textContent = state.name.split(' ')[0] || 'friend';
+  renderResult(score, band);
   goTo('done');
+}
+
+function renderResult(score, band){
+  document.getElementById('done-name').textContent   = state.name.split(' ')[0] || 'friend';
+  document.getElementById('result-emoji').textContent = band.emoji;
+  document.getElementById('result-title').textContent = band.title;
+  document.getElementById('score-num').textContent    = score;
+  document.getElementById('result-message').textContent = band.msg;
+
+  // personal touch from question 5
+  const personal = PERSONAL[state.answers['q5']] || '';
+  const pEl = document.getElementById('result-personal');
+  pEl.textContent = personal;
+  pEl.style.display = personal ? '' : 'none';
 }
 
 /* Build the lead record for the current state. */
@@ -615,6 +667,8 @@ function currentLead(status){
     phone: '+91' + state.phone,
     city: state.city,
     answers: state.answers,
+    score: state.score,        // null until completed
+    band: state.band,          // null until completed
     status: status,            // 'partial' = contact saved; 'completed' = finished the 5 questions
     updatedAt: new Date().toISOString(),
     source: 'meta-ad-remind-checkin',
