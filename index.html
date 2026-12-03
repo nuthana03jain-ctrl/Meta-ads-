@@ -310,7 +310,6 @@
       <div class="start-row">
         <button class="btn btn-primary" onclick="startCheckin()">Start the 2-minute check-in &nbsp;→</button>
       </div>
-      <p class="pilot">8 short questions · Private · No right or wrong answers</p>
 
       <!-- decorative landscape -->
       <div class="scene" aria-hidden="true">
@@ -375,7 +374,7 @@
           <label for="phone">Phone number <span class="hint">(WhatsApp preferred)</span></label>
           <div class="phone-row">
             <div class="cc">+91</div>
-            <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number" />
+            <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" />
           </div>
           <div class="err" id="err-phone">Please enter a valid 10-digit mobile number.</div>
         </div>
@@ -490,10 +489,18 @@ document.getElementById('info-form').addEventListener('submit', function(e){
   }
 });
 
-/* allow digits only in phone field */
+/* allow digits only in phone field (keep extra room for a 0 / 91 prefix) */
 document.getElementById('phone').addEventListener('input', function(){
-  this.value = this.value.replace(/\D/g,'').slice(0,10);
+  this.value = this.value.replace(/\D/g,'').slice(0,13);
 });
+
+/* turn "+91", "0", "91" prefixed or spaced numbers into a clean 10-digit number */
+function normalizePhone(raw){
+  let d = (raw||'').replace(/\D/g,'');
+  if(d.length === 12 && d.startsWith('91')) d = d.slice(2);   // 91XXXXXXXXXX
+  if(d.length === 11 && d.startsWith('0'))  d = d.slice(1);    // 0XXXXXXXXXX
+  return d;
+}
 
 function showErr(inputId, errId, show){
   document.getElementById(inputId).classList.toggle('invalid', show);
@@ -502,7 +509,7 @@ function showErr(inputId, errId, show){
 
 function validateInfo(){
   const name  = document.getElementById('name').value.trim();
-  const phone = document.getElementById('phone').value.trim();
+  const phone = normalizePhone(document.getElementById('phone').value);
   const city  = document.getElementById('city').value.trim();
 
   const nameOk  = name.length >= 2;
@@ -517,9 +524,11 @@ function validateInfo(){
     state.name = name; state.phone = phone; state.city = city;
     return true;
   }
-  // focus first invalid field
+  // focus + scroll to first invalid field so the reason is always visible
   const first = !nameOk ? 'name' : !phoneOk ? 'phone' : 'city';
-  document.getElementById(first).focus();
+  const el = document.getElementById(first);
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.focus({preventScroll:true});
   return false;
 }
 
