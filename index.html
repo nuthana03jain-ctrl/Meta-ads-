@@ -287,6 +287,36 @@
   }
   footer a{color:var(--burgundy);text-decoration:none}
 
+  /* ---------- Questions intro ---------- */
+  .q-intro{max-width:620px;margin:8px auto -4px;padding:0 4px;color:var(--plum-soft);font-size:16px;text-align:center}
+
+  /* ---------- Calculating ---------- */
+  .calc{max-width:520px;margin:76px auto 0;text-align:center;padding:0 12px;animation:fade .4s ease both}
+  .calc-ring{width:64px;height:64px;margin:0 auto 26px;border-radius:50%;
+    border:5px solid var(--rose-tint);border-top-color:var(--burgundy);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .calc-check{width:84px;height:84px;margin:0 auto 24px;border-radius:50%;background:var(--rose-tint);
+    display:grid;place-items:center;box-shadow:0 0 0 10px rgba(243,230,234,.5);animation:pop .4s ease both}
+  .calc h2{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(24px,4.4vw,32px);line-height:1.12;margin-bottom:10px}
+  .calc p{color:var(--plum-soft);font-size:17px}
+
+  /* ---------- Details modal ---------- */
+  .modal-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(42,26,44,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal-overlay.open{display:flex;animation:fade .3s ease both}
+  .modal{background:#fff;border-radius:22px;max-width:460px;width:100%;padding:32px 28px;
+    box-shadow:0 30px 80px -20px rgba(42,26,44,.6);max-height:94vh;overflow:auto;
+    animation:modalin .35s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes modalin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  .modal .eyebrow{color:var(--gold);text-align:left;margin-bottom:8px}
+  .modal h2{font-family:'Playfair Display',serif;font-weight:700;font-size:28px;line-height:1.1;margin-bottom:8px}
+  .modal-sub{color:var(--plum-soft);font-size:15px;margin-bottom:22px}
+  .modal-btn{width:100%;margin-top:6px}
+  .modal-fine{text-align:center;color:var(--plum-soft);font-size:12.5px;margin-top:14px}
+
+  /* ---------- Confetti ---------- */
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:block}
+
   /* ---------- Responsive: tablets & phones ---------- */
   @media(max-width:700px){
     .nav{padding:16px 18px;gap:12px}
@@ -313,6 +343,9 @@
     .score-pill{font-size:15px;padding:8px 16px}
     .done h2{font-size:28px}
     .done p{font-size:16px}
+    .modal{padding:26px 20px;border-radius:18px}
+    .modal h2{font-size:25px}
+    .q-intro{font-size:15px}
   }
 </style>
 </head>
@@ -320,7 +353,7 @@
 
 <!-- ============ NAV ============ -->
 <header class="nav">
-  <a class="brand" href="#" onclick="goTo('info');return false;" aria-label="ReMind home">
+  <a class="brand" href="#" onclick="restart();return false;" aria-label="ReMind home">
     <img src="assets/logo.png" alt="ReMind" />
   </a>
   <nav class="nav-links">
@@ -385,58 +418,11 @@
     </div>
   </section>
 
-  <!-- ============ SCREEN: ABOUT YOU (default landing from the ad) ============ -->
-  <section id="info" class="screen active">
+  <!-- ============ SCREEN: QUESTIONS (the ad lands here) ============ -->
+  <section id="questions" class="screen active">
+    <p id="q-intro" class="q-intro">Hi there 👋 Let's see how your mind has been feeling lately. Five quick questions, and there are no wrong answers.</p>
     <div class="progress-wrap">
-      <div class="progress-top"><span class="step">Step 1 of 2 · About you</span><span class="count">&nbsp;</span></div>
-      <div class="bar"><i id="bar-info" style="width:15%"></i></div>
-    </div>
-    <div class="card">
-      <p class="eyebrow">A no-cost pilot program · for women</p>
-      <h2>What's your <em>Mind Score</em>?</h2>
-      <p class="lede">Take a quick, fun check-in and discover your personal Mind Score — plus easy ways to feel sharper, more focused and calmer. ReMind is a no-cost pilot program for women in Bengaluru. Pop in your details and let's begin 👇</p>
-
-      <form id="info-form" novalidate>
-        <div class="field">
-          <label for="name">Full name</label>
-          <input type="text" id="name" name="name" autocomplete="name" placeholder="" />
-          <div class="err" id="err-name">Please enter your name.</div>
-        </div>
-
-        <div class="field">
-          <label for="phone">Phone number <span class="hint">(WhatsApp preferred)</span></label>
-          <div class="phone-row">
-            <div class="cc">+91</div>
-            <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" />
-          </div>
-          <div class="err" id="err-phone">Please enter a valid 10-digit mobile number.</div>
-        </div>
-
-        <div class="field">
-          <label for="city">City</label>
-          <select id="city" name="city" required>
-            <option value="" selected>Select your city</option>
-            <option value="Bengaluru">Bengaluru</option>
-          </select>
-          <div class="err" id="err-city">Please select your city.</div>
-        </div>
-
-        <div class="card-actions">
-          <div class="spacer"></div>
-          <button type="submit" class="btn btn-primary">Continue &nbsp;→</button>
-        </div>
-      </form>
-      <div class="reassure">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Your details stay with the ReMind team. No spam.
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ SCREEN: QUESTIONS ============ -->
-  <section id="questions" class="screen">
-    <div class="progress-wrap">
-      <div class="progress-top"><span class="step">Step 2 of 2 · Your check-in</span><span class="count" id="q-count">Question 1 of 5</span></div>
+      <div class="progress-top"><span class="step">Mind check-in</span><span class="count" id="q-count">Question 1 of 5</span></div>
       <div class="bar"><i id="bar-q" style="width:20%"></i></div>
     </div>
     <div class="card question">
@@ -451,6 +437,18 @@
     </div>
   </section>
 
+  <!-- ============ SCREEN: CALCULATING ============ -->
+  <section id="calculating" class="screen">
+    <div class="calc">
+      <div id="calc-spinner" class="calc-ring" aria-hidden="true"></div>
+      <div id="calc-check" class="calc-check" style="display:none" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6E1D2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2 id="calc-title">Working out your Mind Score…</h2>
+      <p id="calc-sub">Reading through your answers.</p>
+    </div>
+  </section>
+
   <!-- ============ SCREEN: RESULT ============ -->
   <section id="done" class="screen">
     <div class="done">
@@ -462,7 +460,7 @@
       <p id="result-personal" class="result-personal">Personal line.</p>
       <div class="cta-row">
         <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
-        <button class="back-link" onclick="goTo('info')">Start over</button>
+        <button class="back-link" onclick="restart()">Take it again</button>
       </div>
       <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
     </div>
@@ -473,6 +471,42 @@
 <footer>
   A pilot program by <strong>MyStree</strong>, Bengaluru · <a href="https://my-stree.com/remind/" target="_blank" rel="noopener">my-stree.com/remind</a>
 </footer>
+
+<!-- ============ DETAILS POP-UP (after the 5 questions, before the score) ============ -->
+<div id="details-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <p class="eyebrow">Almost there</p>
+    <h2 id="modal-title">Your Mind Score is ready</h2>
+    <p class="modal-sub">Add your details and we'll show it. You'll also save your spot in the ReMind pilot for women in Bengaluru.</p>
+    <form id="details-form" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" name="name" autocomplete="name" />
+        <div class="err" id="err-name">Please enter your name.</div>
+      </div>
+      <div class="field">
+        <label for="phone">WhatsApp number</label>
+        <div class="phone-row">
+          <div class="cc">+91</div>
+          <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" />
+        </div>
+        <div class="err" id="err-phone">Please enter a valid 10-digit mobile number.</div>
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city" name="city" required>
+          <option value="" selected>Select your city</option>
+          <option value="Bengaluru">Bengaluru</option>
+        </select>
+        <div class="err" id="err-city">Please select your city.</div>
+      </div>
+      <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score &nbsp;✨</button>
+    </form>
+    <p class="modal-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 /* ============================================================
@@ -554,20 +588,47 @@ function goTo(id){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-function startCheckin(){ goTo('info'); }
+function startCheckin(){ restart(); }
 
-/* ---------- Step 1: info form ---------- */
-document.getElementById('info-form').addEventListener('submit', function(e){
+/* Start fresh on question 1. */
+function restart(){
+  state.leadId = null; state.name=''; state.phone=''; state.city='';
+  state.answers = {}; state.score = null; state.band = null; state.current = 0;
+  var f = document.getElementById('details-form'); if(f) f.reset();
+  document.getElementById('city').value = '';
+  ['name','phone','city'].forEach(id=>showErr(id,'err-'+id,false));
+  renderQuestion();
+  goTo('questions');
+}
+
+/* ---------- Details pop-up (shown after the questions) ---------- */
+document.getElementById('details-form').addEventListener('submit', function(e){
   e.preventDefault();
   if(validateInfo()){
-    // Capture the lead AS SOON AS we have contact details, so someone who
-    // drops off mid-assessment is still a usable lead.
     state.leadId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
-    saveLead(currentLead('partial'));
-    renderQuestion();
-    goTo('questions');
+    saveLead(currentLead('completed'));
+    closeDetails();
+    renderResult(state.score, bandFor(state.score));
+    goTo('done');
+    if(state.score >= 6) launchConfetti();   // celebrate a good score
   }
 });
+
+function openDetails(){
+  // flip the calculating screen to a "ready" state behind the modal
+  document.getElementById('calc-spinner').style.display = 'none';
+  document.getElementById('calc-check').style.display = 'grid';
+  document.getElementById('calc-title').textContent = 'Your Mind Score is ready!';
+  document.getElementById('calc-sub').textContent = 'One quick step to see it 👇';
+  var m = document.getElementById('details-modal');
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>{ try{ document.getElementById('name').focus(); }catch(e){} }, 300);
+}
+function closeDetails(){
+  document.getElementById('details-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
 
 /* allow digits only in phone field (keep extra room for a 0 / 91 prefix) */
 document.getElementById('phone').addEventListener('input', function(){
@@ -623,7 +684,8 @@ function renderQuestion(){
   const pct = Math.round(((state.current) / QUESTIONS.length) * 80) + 20;
   document.getElementById('bar-q').style.width = pct + '%';
 
-  // back button: hidden on first question (user can still use info Back)
+  // intro line only on the first question; back button hidden there
+  document.getElementById('q-intro').style.display = state.current === 0 ? '' : 'none';
   document.getElementById('q-back').style.visibility = state.current === 0 ? 'hidden' : 'visible';
 
   // options
@@ -671,21 +733,24 @@ function prevQuestion(){
     state.current--;
     renderQuestion();
     window.scrollTo({top:0, behavior:'smooth'});
-  }else{
-    goTo('info');
   }
 }
 
-/* ---------- Completion ---------- */
+/* ---------- After the 5 questions: calculate, then ask for details ---------- */
 function finish(){
-  const score = computeScore();
-  const band  = bandFor(score);
-  state.score = score;
-  state.band  = band.title;
+  state.score = computeScore();
+  state.band  = bandFor(state.score).title;
 
-  saveLead(currentLead('completed'));
-  renderResult(score, band);
-  goTo('done');
+  // reset the calculating screen to its "working" state
+  document.getElementById('calc-spinner').style.display = '';
+  document.getElementById('calc-check').style.display = 'none';
+  document.getElementById('calc-title').textContent = 'Working out your Mind Score…';
+  document.getElementById('calc-sub').textContent = 'Reading through your answers.';
+  goTo('calculating');
+
+  // a short, human pause, then the details pop-up
+  clearTimeout(window._calcTimer);
+  window._calcTimer = setTimeout(openDetails, 1900);
 }
 
 function renderResult(score, band){
@@ -771,6 +836,51 @@ function submitLead(lead){
       .catch(err => console.warn('Google Sheet send failed:', err));
   }
 }
+
+/* ---------- Confetti (no library) ---------- */
+function launchConfetti(){
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+  const W = innerWidth, H = innerHeight;
+  const colors = ['#6E1D2E','#C98A2E','#D98C97','#E7BDBE','#F0B04C','#9c3550','#4A1A2E'];
+  const parts = [];
+  for (let i = 0; i < 150; i++){
+    parts.push({
+      x: W/2 + (Math.random()-0.5)*160,
+      y: H*0.32 + (Math.random()-0.5)*40,
+      vx: (Math.random()-0.5)*9,
+      vy: Math.random()*-9 - 4,
+      g: 0.22 + Math.random()*0.12,
+      w: 6 + Math.random()*6, h: 4 + Math.random()*5,
+      color: colors[i % colors.length],
+      rot: Math.random()*6.28, vr: (Math.random()-0.5)*0.35, life: 0
+    });
+  }
+  let frame = 0;
+  (function anim(){
+    ctx.clearRect(0,0,W,H);
+    let alive = false;
+    for (const p of parts){
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+      if (p.y < H + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - p.life/170);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    }
+    frame++;
+    if (alive && frame < 280) requestAnimationFrame(anim);
+    else ctx.clearRect(0,0,W,H);
+  })();
+}
+
+/* start on question 1 */
+renderQuestion();
 </script>
 </body>
 </html>
