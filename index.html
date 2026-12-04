@@ -425,7 +425,7 @@
 
   <!-- ============ SCREEN: QUESTIONS (the ad lands here) ============ -->
   <section id="questions" class="screen active">
-    <p id="q-intro" class="q-intro">Hi there 👋 Let's see how your mind has been feeling lately. Five quick questions, and there are no wrong answers.</p>
+    <p id="q-intro" class="q-intro">Let's take a quick walk through an ordinary day, and see how your mind has been showing up. Five little moments — there are no wrong answers.</p>
     <div class="progress-wrap">
       <div class="progress-top"><span class="step">Mind check-in</span><span class="count" id="q-count">Question 1 of 5</span></div>
       <div class="bar"><i id="bar-q" style="width:20%"></i></div>
@@ -521,20 +521,20 @@
 
 /* The 5 cognitive check-in questions (from the brief). */
 const QUESTIONS = [
-  { id:'q1', eyebrow:'Everyday memory',
-    text:'How often do you walk into a room and forget why?',
+  { id:'q1', eyebrow:'First thing in the morning',
+    text:'You walk into a room to get something — and forget why. How often does that happen?',
     options:['Never','Rarely','Sometimes','Often'] },
-  { id:'q2', eyebrow:'Staying on top of things',
-    text:'Is your to-do list hard to manage?',
-    options:['Not at all','A little','Sometimes','Always'] },
-  { id:'q3', eyebrow:'Decision-making',
-    text:'Are small decisions, like what to cook, tiring for you?',
-    options:['Never','Rarely','Sometimes','Often'] },
-  { id:'q4', eyebrow:'Learning new things',
-    text:'Can you easily remember new things you learn?',
-    options:['Always','Usually','Sometimes','Rarely'] },
-  { id:'q5', eyebrow:'What matters most to you',
-    text:'Which one would you most like to improve?',
+  { id:'q2', eyebrow:'As the day fills up',
+    text:'The to-dos keep piling on. By the afternoon, how does your head feel?',
+    options:['Light and clear','Manageable','Pretty full','Totally overloaded'] },
+  { id:'q3', eyebrow:'Trying to get something done',
+    text:'You finally sit down to focus on one thing. How often does your mind wander off?',
+    options:['Rarely','Sometimes','Often','Almost always'] },
+  { id:'q4', eyebrow:'The little things',
+    text:'Names, keys, where you parked — how often do they slip away?',
+    options:['Rarely','Sometimes','Often','All the time'] },
+  { id:'q5', eyebrow:'Before we show your score',
+    text:'If ReMind could help you with one thing, what would it be?',
     options:['Memory','Focus','Calm mind','Sleep'] },
 ];
 const LETTERS = ['A','B','C','D'];
@@ -542,9 +542,9 @@ const LETTERS = ['A','B','C','D'];
 /* Little anticipation line under the progress bar (Q2 onward). */
 const TEASERS = [
   '',                                          // Q1 shows the welcome intro instead
-  'Good start — keep going 💭',
-  'Halfway there. Your score is taking shape…',
-  'Almost done — just one more after this.',
+  'And the day keeps going…',
+  'Halfway there — your score is taking shape…',
+  'Nearly there now…',
   'Last one, then your Mind Score ✨',
 ];
 
