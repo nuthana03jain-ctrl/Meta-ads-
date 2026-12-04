@@ -98,6 +98,22 @@
   .btn-ghost:hover{background:var(--rose-tint)}
   .btn-sm{padding:12px 24px;font-size:15px}
   .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
+  /* Big, impossible-to-miss call-to-action on the result screen */
+  .btn-cta{
+    font-size:22px;
+    font-weight:700;
+    padding:22px 56px;
+    letter-spacing:.2px;
+    border-radius:999px;
+    box-shadow:0 16px 40px -14px rgba(110,29,46,.85);
+    animation:ctaPulse 1.9s ease-in-out infinite;
+  }
+  .btn-cta:hover{animation:none}
+  @keyframes ctaPulse{
+    0%,100%{transform:scale(1);box-shadow:0 16px 40px -14px rgba(110,29,46,.85)}
+    50%{transform:scale(1.04);box-shadow:0 22px 52px -12px rgba(110,29,46,.95)}
+  }
+  @media (prefers-reduced-motion:reduce){.btn-cta{animation:none}}
 
   /* ---------- Screen system ---------- */
   main{max-width:var(--maxw);margin:0 auto;padding:0 28px 80px}
@@ -257,7 +273,17 @@
   /* result / completion */
   .done{text-align:center;max-width:640px;margin:48px auto 0;padding:0 8px;animation:pop .5s ease both}
   @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-  .result-emoji{font-size:64px;line-height:1;margin:6px auto 14px;animation:rise .6s ease both}
+  .score-ring{position:relative;width:140px;height:140px;margin:6px auto 10px;animation:rise .6s ease both}
+  .score-ring svg{transform:rotate(-90deg)}
+  .ring-track{fill:none;stroke:var(--rose-tint);stroke-width:12}
+  .ring-fill{fill:none;stroke:var(--burgundy);stroke-width:12;stroke-linecap:round;
+    stroke-dasharray:377;stroke-dashoffset:377;
+    transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)}
+  .ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1px}
+  .ring-label strong{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--plum);line-height:1}
+  .ring-label span{font-size:16px;color:var(--plum-soft);opacity:.7;align-self:flex-end;margin-bottom:12px}
+  .score-caption{font-size:14px!important;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold)!important;font-weight:600;margin:0 auto 18px!important}
   @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
   .done h2{
     font-family:'Playfair Display',serif;font-weight:700;
@@ -331,8 +357,10 @@
     .progress-wrap{margin-top:22px}
     .btn{padding:15px 26px;font-size:16px}
     .btn-sm{padding:11px 18px;font-size:14.5px}
+    .btn-cta{font-size:19px;padding:19px 0;width:100%;max-width:340px}
     .field{margin-bottom:18px}
-    .result-emoji{font-size:54px}
+    .score-ring{width:120px;height:120px}
+    .ring-label strong{font-size:40px}
     .done{margin-top:34px}
   }
   @media(max-width:420px){
@@ -459,14 +487,19 @@
   <section id="done" class="screen">
     <div class="done">
       <p class="eyebrow" id="done-name-row">Your result, <span id="done-name">friend</span></p>
-      <div class="result-emoji" id="result-emoji">✨</div>
+      <div class="score-ring" id="score-ring">
+        <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+          <circle class="ring-track" cx="70" cy="70" r="60"></circle>
+          <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="ring-label"><strong id="score-num">10</strong><span>/10</span></div>
+      </div>
+      <p class="score-caption">Your Mind Score</p>
       <h2 id="result-title">Amazing Mind</h2>
-      <div class="score-pill" id="score-pill">Mind Score: <strong id="score-num">10</strong><span>/10</span></div>
       <p id="result-message">Your result message.</p>
       <p id="result-personal" class="result-personal">Personal line.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
-        <button class="back-link" onclick="restart()">Take it again</button>
+        <a class="btn btn-primary btn-cta" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
       </div>
       <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
     </div>
@@ -506,7 +539,7 @@
         </select>
         <div class="err" id="err-city">Please select your city.</div>
       </div>
-      <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score &nbsp;✨</button>
+      <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score</button>
     </form>
     <p class="modal-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
   </div>
@@ -521,20 +554,20 @@
 
 /* The 5 cognitive check-in questions (from the brief). */
 const QUESTIONS = [
-  { id:'q1', eyebrow:'First thing in the morning',
-    text:'You walk into a room to get something — and forget why. How often does that happen?',
+  { id:'q1', eyebrow:'A quick check-in',
+    text:'How often do you walk into a room and forget why?',
     options:['Never','Rarely','Sometimes','Often'] },
-  { id:'q2', eyebrow:'As the day fills up',
-    text:'The to-dos keep piling on. By the afternoon, how does your head feel?',
-    options:['Light and clear','Manageable','Pretty full','Totally overloaded'] },
-  { id:'q3', eyebrow:'Trying to get something done',
-    text:'You finally sit down to focus on one thing. How often does your mind wander off?',
-    options:['Rarely','Sometimes','Often','Almost always'] },
-  { id:'q4', eyebrow:'The little things',
-    text:'Names, keys, where you parked — how often do they slip away?',
-    options:['Rarely','Sometimes','Often','All the time'] },
-  { id:'q5', eyebrow:'Before we show your score',
-    text:'If ReMind could help you with one thing, what would it be?',
+  { id:'q2', eyebrow:'Day to day',
+    text:'Is your to-do list hard to manage?',
+    options:['Not at all','A little','Sometimes','Always'] },
+  { id:'q3', eyebrow:'The small stuff',
+    text:'Are small decisions, like what to cook, tiring for you?',
+    options:['Never','Rarely','Sometimes','Often'] },
+  { id:'q4', eyebrow:'Learning something new',
+    text:'Can you easily remember new things you learn?',
+    options:['Always','Usually','Sometimes','Rarely'] },
+  { id:'q5', eyebrow:'Last one',
+    text:'Which one would you most like to improve?',
     options:['Memory','Focus','Calm mind','Sleep'] },
 ];
 const LETTERS = ['A','B','C','D'];
@@ -545,7 +578,7 @@ const TEASERS = [
   'And the day keeps going…',
   'Halfway there — your score is taking shape…',
   'Nearly there now…',
-  'Last one, then your Mind Score ✨',
+  'Last one, then your Mind Score',
 ];
 
 const state = {
@@ -565,13 +598,13 @@ const SCORED_IDS = ['q1','q2','q3','q4'];
 const POINTS = [2.5, 2, 1, 0];   // A, B, C, D
 
 const BANDS = [
-  { min:9, emoji:'✨', title:'Amazing Mind',
+  { min:9, title:'Amazing Mind',
     msg:"Wow, your mind is in great shape! ReMind can help you keep it that way, with fun brain games, simple strategies and a supportive community. Want to join us?" },
-  { min:6, emoji:'🌿', title:'Doing Well',
+  { min:6, title:'Doing Well',
     msg:"You're doing well! Like most of us, you have a few busy-brain moments. ReMind gives you easy tools to feel sharper every day. Come join us!" },
-  { min:3, emoji:'🌱', title:'Room to Grow',
+  { min:3, title:'Room to Grow',
     msg:"Life can get busy, and your mind feels it sometimes. That's very common! ReMind is designed for exactly this. Let's grow together." },
-  { min:0, emoji:'💛', title:'ReMind Is for You',
+  { min:0, title:'ReMind Is for You',
     msg:"Don't worry, you're not alone. Many women feel this way. ReMind is made just for you, with gentle support, simple strategies and expert guidance. We'd love to have you." },
 ];
 
@@ -722,7 +755,7 @@ function renderQuestion(){
 
   // next button label + enabled state
   const next = document.getElementById('q-next');
-  next.textContent = state.current === QUESTIONS.length-1 ? 'See my Mind Score  ✨' : 'Next  →';
+  next.textContent = state.current === QUESTIONS.length-1 ? 'See my Mind Score' : 'Next  →';
   next.disabled = !state.answers[q.id];
 }
 
@@ -773,10 +806,20 @@ function finish(){
 
 function renderResult(score, band){
   document.getElementById('done-name').textContent   = state.name.split(' ')[0] || 'friend';
-  document.getElementById('result-emoji').textContent = band.emoji;
   document.getElementById('result-title').textContent = band.title;
   document.getElementById('score-num').textContent    = fmtScore(score);
   document.getElementById('result-message').textContent = band.msg;
+
+  // Animate the score ring from empty up to the score (out of 10)
+  const RING_C = 377;
+  const pct = Math.max(0, Math.min(10, score)) / 10;
+  const fill = document.getElementById('ring-fill');
+  fill.style.strokeDashoffset = RING_C;               // reset to empty
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      fill.style.strokeDashoffset = RING_C * (1 - pct);
+    });
+  });
 
   // personal touch from question 5
   const personal = PERSONAL[state.answers['q5']] || '';
