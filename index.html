@@ -347,8 +347,21 @@
   .calc p{color:var(--plum-soft);font-size:17px}
 
   /* ---------- Score reveal (blur until details entered) ---------- */
+  .reveal-wrap{position:relative}
   .result-reveal{transition:filter .55s ease, opacity .55s ease}
   .result-reveal.locked{filter:blur(15px);opacity:.5;pointer-events:none;user-select:none}
+  /* Lock hint over the blurred score */
+  .lock-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;text-align:center;padding:0 24px;pointer-events:none}
+  .lock-badge{width:54px;height:54px;border-radius:50%;background:var(--burgundy);
+    display:grid;place-items:center;box-shadow:0 12px 28px -12px rgba(110,29,46,.85)}
+  .lock-badge svg{width:24px;height:24px;color:#fff}
+  .lock-hint p{color:var(--plum)!important;font-weight:600;font-size:16px!important;
+    margin:0!important;max-width:22ch;line-height:1.35}
+  /* Temporary testing skip link */
+  .skip-link{display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
+    color:var(--plum-soft);font-family:'Figtree',sans-serif;font-size:13.5px;font-weight:500;text-decoration:underline}
+  .skip-link:hover{color:var(--plum)}
   .result-after{animation:fade .5s ease both}
 
   /* ---------- Inline details gate ---------- */
@@ -526,16 +539,25 @@
       <p class="eyebrow" id="done-name-row"><span id="done-lead">Your result is ready</span></p>
 
       <!-- Score block — blurred/locked until the details are entered -->
-      <div class="result-reveal locked" id="result-reveal">
-        <p class="score-caption">Your Mind Score</p>
-        <div class="score-gauge" id="score-gauge">
-          <svg viewBox="0 0 200 116" width="200" height="116" aria-hidden="true">
-            <path class="gauge-track" d="M 15 100 A 85 85 0 0 1 185 100"></path>
-            <path class="gauge-fill" id="gauge-fill" d="M 15 100 A 85 85 0 0 1 185 100"></path>
-          </svg>
-          <div class="gauge-label"><strong id="score-num">10</strong><span>out of 10</span></div>
+      <div class="reveal-wrap">
+        <div class="result-reveal locked" id="result-reveal">
+          <p class="score-caption">Your Mind Score</p>
+          <div class="score-gauge" id="score-gauge">
+            <svg viewBox="0 0 200 116" width="200" height="116" aria-hidden="true">
+              <path class="gauge-track" d="M 15 100 A 85 85 0 0 1 185 100"></path>
+              <path class="gauge-fill" id="gauge-fill" d="M 15 100 A 85 85 0 0 1 185 100"></path>
+            </svg>
+            <div class="gauge-label"><strong id="score-num">10</strong><span>out of 10</span></div>
+          </div>
+          <h2 id="result-title">Amazing Mind</h2>
         </div>
-        <h2 id="result-title">Amazing Mind</h2>
+        <!-- Lock hint shown over the blurred score -->
+        <div class="lock-hint" id="lock-hint">
+          <div class="lock-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <p>Just one more step to see your score</p>
+        </div>
       </div>
 
       <!-- Inline gate: details, right on the same screen (no pop-up) -->
@@ -567,6 +589,8 @@
           <button type="submit" class="btn btn-primary gate-btn">Reveal my Mind Score</button>
         </form>
         <p class="gate-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
+        <!-- TEMPORARY: testing shortcut, remove before launch -->
+        <button type="button" class="skip-link" onclick="skipReveal()">Skip for now (testing)</button>
       </div>
 
       <!-- Shown after the score is revealed -->
@@ -867,8 +891,9 @@ function showLockedResult(){
   // Gauge starts empty; it fills in on reveal
   document.getElementById('gauge-fill').style.strokeDashoffset = GAUGE_LEN;
 
-  // Locked state: blur the score, show the gate, hide the after-content
+  // Locked state: blur the score, show the gate + lock hint, hide the after-content
   document.getElementById('result-reveal').classList.add('locked');
+  document.getElementById('lock-hint').style.display = '';
   document.getElementById('done-lead').textContent = 'Your result is ready';
   document.getElementById('reveal-gate').style.display = '';
   document.getElementById('result-after').style.display = 'none';
@@ -877,13 +902,10 @@ function showLockedResult(){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-/* On submit: un-blur the score, animate the ring, swap the gate for the CTA. */
-function revealResult(){
-  const first = (state.name.split(' ')[0]) || 'friend';
-  document.getElementById('done-lead').textContent = 'Your result, ' + first;
-
-  // Un-blur
+/* Shared: un-blur the score, animate the gauge, swap the gate for the CTA. */
+function doReveal(){
   document.getElementById('result-reveal').classList.remove('locked');
+  document.getElementById('lock-hint').style.display = 'none';
 
   // Animate the gauge from empty up to the score
   const pct = Math.max(0, Math.min(10, state.score)) / 10;
@@ -901,6 +923,19 @@ function revealResult(){
 
   if(state.score >= 6) launchConfetti();   // celebrate a good score
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* On submit: personalise with the name, then reveal. */
+function revealResult(){
+  const first = (state.name.split(' ')[0]) || 'friend';
+  document.getElementById('done-lead').textContent = 'Your result, ' + first;
+  doReveal();
+}
+
+/* TEMPORARY testing shortcut: reveal without filling the details. */
+function skipReveal(){
+  document.getElementById('done-lead').textContent = 'Your result';
+  doReveal();
 }
 
 /* Build the lead record for the current state. */
