@@ -289,6 +289,8 @@
 
   /* ---------- Questions intro ---------- */
   .q-intro{max-width:620px;margin:8px auto -4px;padding:0 4px;color:var(--plum-soft);font-size:16px;text-align:center}
+  .q-teaser{max-width:620px;margin:14px auto -8px;padding:0 4px;text-align:center;
+    color:var(--gold);font-size:14.5px;font-weight:600;letter-spacing:.2px;animation:fade .4s ease both}
 
   /* ---------- Calculating ---------- */
   .calc{max-width:520px;margin:76px auto 0;text-align:center;padding:0 12px;animation:fade .4s ease both}
@@ -428,6 +430,7 @@
       <div class="progress-top"><span class="step">Mind check-in</span><span class="count" id="q-count">Question 1 of 5</span></div>
       <div class="bar"><i id="bar-q" style="width:20%"></i></div>
     </div>
+    <p id="q-teaser" class="q-teaser"></p>
     <div class="card question">
       <p class="eyebrow" id="q-eyebrow">A quick check-in</p>
       <h2 id="q-text">Question</h2>
@@ -505,7 +508,6 @@
       </div>
       <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score &nbsp;✨</button>
     </form>
-    <button type="button" class="skip-link" onclick="skipDetails()">Skip for now →</button>
     <p class="modal-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
   </div>
 </div>
@@ -536,6 +538,15 @@ const QUESTIONS = [
     options:['Memory','Focus','Calm mind','Sleep'] },
 ];
 const LETTERS = ['A','B','C','D'];
+
+/* Little anticipation line under the progress bar (Q2 onward). */
+const TEASERS = [
+  '',                                          // Q1 shows the welcome intro instead
+  'Good start — keep going 💭',
+  'Halfway there. Your score is taking shape…',
+  'Almost done — just one more after this.',
+  'Last one, then your Mind Score ✨',
+];
 
 const state = {
   leadId:null,       // set once contact details are captured
@@ -634,14 +645,6 @@ function closeDetails(){
   document.body.style.overflow = '';
 }
 
-/* Skip the details and just show the score (no lead saved). */
-function skipDetails(){
-  closeDetails();
-  renderResult(state.score, bandFor(state.score));
-  goTo('done');
-  if(state.score >= 6) launchConfetti();
-}
-
 /* allow digits only in phone field (keep extra room for a 0 / 91 prefix) */
 document.getElementById('phone').addEventListener('input', function(){
   this.value = this.value.replace(/\D/g,'').slice(0,13);
@@ -696,8 +699,11 @@ function renderQuestion(){
   const pct = Math.round(((state.current) / QUESTIONS.length) * 80) + 20;
   document.getElementById('bar-q').style.width = pct + '%';
 
-  // intro line only on the first question; back button hidden there
+  // intro line only on the first question; teaser line from Q2 onward
   document.getElementById('q-intro').style.display = state.current === 0 ? '' : 'none';
+  const teaser = document.getElementById('q-teaser');
+  teaser.textContent = TEASERS[state.current] || '';
+  teaser.style.display = state.current === 0 ? 'none' : '';
   document.getElementById('q-back').style.visibility = state.current === 0 ? 'hidden' : 'visible';
 
   // options
