@@ -313,6 +313,9 @@
   .modal-sub{color:var(--plum-soft);font-size:15px;margin-bottom:22px}
   .modal-btn{width:100%;margin-top:6px}
   .modal-fine{text-align:center;color:var(--plum-soft);font-size:12.5px;margin-top:14px}
+  .skip-link{display:block;margin:14px auto 0;background:none;border:none;cursor:pointer;
+    color:var(--plum-soft);font-family:'Figtree',sans-serif;font-size:14px;font-weight:500}
+  .skip-link:hover{color:var(--plum)}
 
   /* ---------- Confetti ---------- */
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:block}
@@ -502,6 +505,7 @@
       </div>
       <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score &nbsp;✨</button>
     </form>
+    <button type="button" class="skip-link" onclick="skipDetails()">Skip for now →</button>
     <p class="modal-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
   </div>
 </div>
@@ -628,6 +632,14 @@ function openDetails(){
 function closeDetails(){
   document.getElementById('details-modal').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+/* Skip the details and just show the score (no lead saved). */
+function skipDetails(){
+  closeDetails();
+  renderResult(state.score, bandFor(state.score));
+  goTo('done');
+  if(state.score >= 6) launchConfetti();
 }
 
 /* allow digits only in phone field (keep extra room for a 0 / 91 prefix) */
