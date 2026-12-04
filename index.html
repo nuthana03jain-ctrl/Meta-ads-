@@ -328,22 +328,21 @@
   .calc h2{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(24px,4.4vw,32px);line-height:1.12;margin-bottom:10px}
   .calc p{color:var(--plum-soft);font-size:17px}
 
-  /* ---------- Details modal ---------- */
-  .modal-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;
-    background:rgba(42,26,44,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .modal-overlay.open{display:flex;animation:fade .3s ease both}
-  .modal{background:#fff;border-radius:22px;max-width:460px;width:100%;padding:32px 28px;
-    box-shadow:0 30px 80px -20px rgba(42,26,44,.6);max-height:94vh;overflow:auto;
-    animation:modalin .35s cubic-bezier(.2,.8,.3,1) both}
-  @keyframes modalin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-  .modal .eyebrow{color:var(--gold);text-align:left;margin-bottom:8px}
-  .modal h2{font-family:'Playfair Display',serif;font-weight:700;font-size:28px;line-height:1.1;margin-bottom:8px}
-  .modal-sub{color:var(--plum-soft);font-size:15px;margin-bottom:22px}
-  .modal-btn{width:100%;margin-top:6px}
-  .modal-fine{text-align:center;color:var(--plum-soft);font-size:12.5px;margin-top:14px}
-  .skip-link{display:block;margin:14px auto 0;background:none;border:none;cursor:pointer;
-    color:var(--plum-soft);font-family:'Figtree',sans-serif;font-size:14px;font-weight:500}
-  .skip-link:hover{color:var(--plum)}
+  /* ---------- Score reveal (blur until details entered) ---------- */
+  .result-reveal{transition:filter .55s ease, opacity .55s ease}
+  .result-reveal.locked{filter:blur(10px);opacity:.78;pointer-events:none;user-select:none}
+  .result-after{animation:fade .5s ease both}
+
+  /* ---------- Inline details gate ---------- */
+  .reveal-gate{max-width:420px;margin:24px auto 0;background:#fff;border:1px solid var(--line);
+    border-radius:22px;padding:26px 22px 24px;text-align:left;
+    box-shadow:0 22px 56px -26px rgba(42,26,44,.4)}
+  .gate-title{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;line-height:1.18;
+    color:var(--plum);margin-bottom:6px;text-align:center}
+  .gate-sub{color:var(--plum-soft)!important;font-size:14px!important;margin:0 auto 20px!important;
+    text-align:center;max-width:36ch}
+  .gate-btn{width:100%;margin-top:4px;font-size:17px;padding:16px}
+  .gate-fine{text-align:center;color:var(--plum-soft)!important;font-size:12.5px!important;margin:14px auto 0!important}
 
   /* ---------- Confetti ---------- */
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:block}
@@ -358,10 +357,13 @@
     .btn{padding:15px 26px;font-size:16px}
     .btn-sm{padding:11px 18px;font-size:14.5px}
     .btn-cta{font-size:19px;padding:19px 0;width:100%;max-width:340px}
-    .field{margin-bottom:18px}
-    .score-ring{width:120px;height:120px}
+    .field{margin-bottom:16px}
+    .score-ring{width:118px;height:118px}
     .ring-label strong{font-size:40px}
-    .done{margin-top:34px}
+    .done{margin-top:28px}
+    .done h2{font-size:clamp(26px,7vw,34px)}
+    .reveal-gate{padding:24px 18px}
+    .gate-title{font-size:20px}
   }
   @media(max-width:420px){
     .nav{padding:14px 14px;gap:8px}
@@ -371,13 +373,12 @@
     .card{padding:24px 18px;border-radius:16px}
     .card h2{font-size:25px}
     .card .eyebrow{font-size:11.5px;letter-spacing:1.8px}
-    .phone-row .cc{width:64px}
-    .field input, .field select{font-size:16px;padding:14px 14px}
-    .score-pill{font-size:15px;padding:8px 16px}
-    .done h2{font-size:28px}
+    .phone-row .cc{width:62px}
+    .field input, .field select{font-size:16px;padding:13px 13px}
+    .done h2{font-size:27px}
     .done p{font-size:16px}
-    .modal{padding:26px 20px;border-radius:18px}
-    .modal h2{font-size:25px}
+    .reveal-gate{padding:22px 16px;border-radius:18px}
+    .gate-title{font-size:19px}
     .q-intro{font-size:15px}
   }
 </style>
@@ -486,22 +487,61 @@
   <!-- ============ SCREEN: RESULT ============ -->
   <section id="done" class="screen">
     <div class="done">
-      <p class="eyebrow" id="done-name-row">Your result, <span id="done-name">friend</span></p>
-      <div class="score-ring" id="score-ring">
-        <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
-          <circle class="ring-track" cx="70" cy="70" r="60"></circle>
-          <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="60"></circle>
-        </svg>
-        <div class="ring-label"><strong id="score-num">10</strong><span>/10</span></div>
+      <p class="eyebrow" id="done-name-row"><span id="done-lead">Your result is ready</span></p>
+
+      <!-- Score block — blurred/locked until the details are entered -->
+      <div class="result-reveal locked" id="result-reveal">
+        <div class="score-ring" id="score-ring">
+          <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+            <circle class="ring-track" cx="70" cy="70" r="60"></circle>
+            <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="60"></circle>
+          </svg>
+          <div class="ring-label"><strong id="score-num">10</strong><span>/10</span></div>
+        </div>
+        <p class="score-caption">Your Mind Score</p>
+        <h2 id="result-title">Amazing Mind</h2>
       </div>
-      <p class="score-caption">Your Mind Score</p>
-      <h2 id="result-title">Amazing Mind</h2>
-      <p id="result-message">Your result message.</p>
-      <p id="result-personal" class="result-personal">Personal line.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary btn-cta" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
+
+      <!-- Inline gate: details, right on the same screen (no pop-up) -->
+      <div class="reveal-gate" id="reveal-gate">
+        <h3 class="gate-title">Enter your details to reveal your score</h3>
+        <p class="gate-sub">And save your spot in the ReMind pilot for women in Bengaluru.</p>
+        <form id="details-form" novalidate>
+          <div class="field">
+            <label for="name">Your name</label>
+            <input type="text" id="name" name="name" autocomplete="name" />
+            <div class="err" id="err-name">Please enter your name.</div>
+          </div>
+          <div class="field">
+            <label for="phone">WhatsApp number</label>
+            <div class="phone-row">
+              <div class="cc">+91</div>
+              <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" />
+            </div>
+            <div class="err" id="err-phone">Please enter a valid 10-digit mobile number.</div>
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <select id="city" name="city" required>
+              <option value="" selected>Select your city</option>
+              <option value="Bengaluru">Bengaluru</option>
+            </select>
+            <div class="err" id="err-city">Please select your city.</div>
+          </div>
+          <button type="submit" class="btn btn-primary gate-btn">Reveal my Mind Score</button>
+        </form>
+        <p class="gate-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
       </div>
-      <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
+
+      <!-- Shown after the score is revealed -->
+      <div class="result-after" id="result-after" style="display:none">
+        <p id="result-message">Your result message.</p>
+        <p id="result-personal" class="result-personal">Personal line.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-cta" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener">Join ReMind &nbsp;→</a>
+        </div>
+        <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
+      </div>
     </div>
   </section>
 
@@ -510,40 +550,6 @@
 <footer>
   A pilot program by <strong>MyStree</strong>, Bengaluru · <a href="https://my-stree.com/remind/" target="_blank" rel="noopener">my-stree.com/remind</a>
 </footer>
-
-<!-- ============ DETAILS POP-UP (after the 5 questions, before the score) ============ -->
-<div id="details-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal">
-    <p class="eyebrow">Almost there</p>
-    <h2 id="modal-title">Your Mind Score is ready</h2>
-    <p class="modal-sub">Add your details and we'll show it. You'll also save your spot in the ReMind pilot for women in Bengaluru.</p>
-    <form id="details-form" novalidate>
-      <div class="field">
-        <label for="name">Your name</label>
-        <input type="text" id="name" name="name" autocomplete="name" />
-        <div class="err" id="err-name">Please enter your name.</div>
-      </div>
-      <div class="field">
-        <label for="phone">WhatsApp number</label>
-        <div class="phone-row">
-          <div class="cc">+91</div>
-          <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" />
-        </div>
-        <div class="err" id="err-phone">Please enter a valid 10-digit mobile number.</div>
-      </div>
-      <div class="field">
-        <label for="city">City</label>
-        <select id="city" name="city" required>
-          <option value="" selected>Select your city</option>
-          <option value="Bengaluru">Bengaluru</option>
-        </select>
-        <div class="err" id="err-city">Please select your city.</div>
-      </div>
-      <button type="submit" class="btn btn-primary modal-btn">Show my Mind Score</button>
-    </form>
-    <p class="modal-fine">We'll only message you about your result and ReMind. No spam, promise.</p>
-  </div>
-</div>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
 
@@ -649,34 +655,15 @@ function restart(){
   goTo('questions');
 }
 
-/* ---------- Details pop-up (shown after the questions) ---------- */
+/* ---------- Inline details gate (on the result screen) ---------- */
 document.getElementById('details-form').addEventListener('submit', function(e){
   e.preventDefault();
   if(validateInfo()){
     state.leadId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
     saveLead(currentLead('completed'));
-    closeDetails();
-    renderResult(state.score, bandFor(state.score));
-    goTo('done');
-    if(state.score >= 6) launchConfetti();   // celebrate a good score
+    revealResult();                           // un-blur the score + celebrate
   }
 });
-
-function openDetails(){
-  // flip the calculating screen to a "ready" state behind the modal
-  document.getElementById('calc-spinner').style.display = 'none';
-  document.getElementById('calc-check').style.display = 'grid';
-  document.getElementById('calc-title').textContent = 'Your Mind Score is ready!';
-  document.getElementById('calc-sub').textContent = 'One quick step to see it 👇';
-  var m = document.getElementById('details-modal');
-  m.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  setTimeout(()=>{ try{ document.getElementById('name').focus(); }catch(e){} }, 300);
-}
-function closeDetails(){
-  document.getElementById('details-modal').classList.remove('open');
-  document.body.style.overflow = '';
-}
 
 /* allow digits only in phone field (keep extra room for a 0 / 91 prefix) */
 document.getElementById('phone').addEventListener('input', function(){
@@ -799,33 +786,65 @@ function finish(){
   document.getElementById('calc-sub').textContent = 'Reading through your answers.';
   goTo('calculating');
 
-  // a short, human pause, then the details pop-up
+  // a short, human pause, then show the (blurred) result with the inline gate
   clearTimeout(window._calcTimer);
-  window._calcTimer = setTimeout(openDetails, 1900);
+  window._calcTimer = setTimeout(showLockedResult, 1900);
 }
 
-function renderResult(score, band){
-  document.getElementById('done-name').textContent   = state.name.split(' ')[0] || 'friend';
-  document.getElementById('result-title').textContent = band.title;
-  document.getElementById('score-num').textContent    = fmtScore(score);
+const RING_C = 377;   // circumference of the score ring (2·π·60)
+
+/* After "calculating": show the result screen with the score BLURRED and the
+   details form inline underneath. */
+function showLockedResult(){
+  const band = bandFor(state.score);
+
+  // Populate the result (stays blurred until details are entered)
+  document.getElementById('result-title').textContent   = band.title;
+  document.getElementById('score-num').textContent      = fmtScore(state.score);
   document.getElementById('result-message').textContent = band.msg;
 
-  // Animate the score ring from empty up to the score (out of 10)
-  const RING_C = 377;
-  const pct = Math.max(0, Math.min(10, score)) / 10;
+  const personal = PERSONAL[state.answers['q5']] || '';
+  const pEl = document.getElementById('result-personal');
+  pEl.textContent = personal;
+  pEl.style.display = personal ? '' : 'none';
+
+  // Ring starts empty; it fills in on reveal
+  document.getElementById('ring-fill').style.strokeDashoffset = RING_C;
+
+  // Locked state: blur the score, show the gate, hide the after-content
+  document.getElementById('result-reveal').classList.add('locked');
+  document.getElementById('done-lead').textContent = 'Your result is ready';
+  document.getElementById('reveal-gate').style.display = '';
+  document.getElementById('result-after').style.display = 'none';
+
+  goTo('done');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* On submit: un-blur the score, animate the ring, swap the gate for the CTA. */
+function revealResult(){
+  const first = (state.name.split(' ')[0]) || 'friend';
+  document.getElementById('done-lead').textContent = 'Your result, ' + first;
+
+  // Un-blur
+  document.getElementById('result-reveal').classList.remove('locked');
+
+  // Animate the ring from empty up to the score
+  const pct = Math.max(0, Math.min(10, state.score)) / 10;
   const fill = document.getElementById('ring-fill');
-  fill.style.strokeDashoffset = RING_C;               // reset to empty
+  fill.style.strokeDashoffset = RING_C;
   requestAnimationFrame(function(){
     requestAnimationFrame(function(){
       fill.style.strokeDashoffset = RING_C * (1 - pct);
     });
   });
 
-  // personal touch from question 5
-  const personal = PERSONAL[state.answers['q5']] || '';
-  const pEl = document.getElementById('result-personal');
-  pEl.textContent = personal;
-  pEl.style.display = personal ? '' : 'none';
+  // Swap the gate for the result message + CTA
+  document.getElementById('reveal-gate').style.display = 'none';
+  document.getElementById('result-after').style.display = '';
+
+  if(state.score >= 6) launchConfetti();   // celebrate a good score
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 /* Build the lead record for the current state. */
