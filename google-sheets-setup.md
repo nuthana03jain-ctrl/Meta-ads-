@@ -13,6 +13,11 @@ to a Google Sheet you own. One clean row per person; it updates from "partial" t
 2. Delete whatever code is there and **paste this exactly**:
 
 ```javascript
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
@@ -24,16 +29,10 @@ function doPost(e) {
   if (sheet.getRange(1, 7).getValue() === '') sheet.getRange(1, 7).setValue('Joined Community');
   if (sheet.getRange(1, 8).getValue() === '') sheet.getRange(1, 8).setValue('Clicked Know More');
 
-  if (!e || !e.postData || !e.postData.contents) {
-    return ContentService.createTextOutput(JSON.stringify({ ok:false, error:'no data' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+  if (!e || !e.postData || !e.postData.contents) return out({ ok:false, error:'no data' });
 
   var d = JSON.parse(e.postData.contents);
-  if (!d.leadId) {
-    return ContentService.createTextOutput(JSON.stringify({ ok:false, error:'no leadId' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+  if (!d.leadId) return out({ ok:false, error:'no leadId' });
 
   // Find this person's row (match on Lead ID).
   var foundRow = 0;
@@ -44,30 +43,31 @@ function doPost(e) {
     }
   }
 
-  // A button click (WhatsApp community / Know More) — stamp the right column.
+  // A button click (WhatsApp community / Know More) — mark that column "Clicked".
   if (d.action) {
     var col = d.action === 'joined_community' ? 7
             : d.action === 'know_more'       ? 8 : 0;
     if (col) {
-      if (!foundRow) { sheet.appendRow([d.leadId,'','','','','','','']); foundRow = sheet.getLastRow(); }
-      sheet.getRange(foundRow, col).setValue(new Date());
+      if (!foundRow) { sheet.appendRow([d.leadId,'','','','','','No click','No click']); foundRow = sheet.getLastRow(); }
+      sheet.getRange(foundRow, col).setValue('Clicked');
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok:true }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return out({ ok:true });
   }
 
-  // A normal lead — write columns 1-6, leaving the two click columns untouched.
+  // A normal lead — write columns 1-6.
   var row = [d.leadId, d.name, d.phone, d.city, d.status, d.score];
   if (foundRow) sheet.getRange(foundRow, 1, 1, row.length).setValues([row]);
-  else sheet.appendRow(row);
+  else { sheet.appendRow(row); foundRow = sheet.getLastRow(); }
 
-  return ContentService.createTextOutput(JSON.stringify({ ok:true }))
-    .setMimeType(ContentService.MimeType.JSON);
+  // Default the two click columns to "No click" (unless already "Clicked").
+  if (sheet.getRange(foundRow, 7).getValue() !== 'Clicked') sheet.getRange(foundRow, 7).setValue('No click');
+  if (sheet.getRange(foundRow, 8).getValue() !== 'Clicked') sheet.getRange(foundRow, 8).setValue('No click');
+
+  return out({ ok:true });
 }
 
 function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({ ok:true, message:'ReMind endpoint is live' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return out({ ok:true, message:'ReMind endpoint is live' });
 }
 ```
 
