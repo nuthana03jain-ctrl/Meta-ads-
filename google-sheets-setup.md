@@ -16,17 +16,26 @@ to a Google Sheet you own. One clean row per person; it updates from "partial" t
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
-  var d = JSON.parse(e.postData.contents);
-  var a = d.answers || {};
 
-  var headers = ['Lead ID','Name','WhatsApp','City','Status','Score','Band',
-                 'Q1','Q2','Q3','Q4','Q5 (improve)','Updated'];
+  var headers = ['Lead ID','Name','WhatsApp','City','Status','Score',
+                 'Joined Community','Clicked Know More'];
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  // Make sure the two click-tracking headers exist (for sheets made before this update)
+  if (sheet.getRange(1, 7).getValue() === '') sheet.getRange(1, 7).setValue('Joined Community');
+  if (sheet.getRange(1, 8).getValue() === '') sheet.getRange(1, 8).setValue('Clicked Know More');
 
-  var row = [d.leadId, d.name, d.phone, d.city, d.status, d.score, d.band,
-             a.q1 || '', a.q2 || '', a.q3 || '', a.q4 || '', a.q5 || '', new Date()];
+  if (!e || !e.postData || !e.postData.contents) {
+    return ContentService.createTextOutput(JSON.stringify({ ok:false, error:'no data' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 
-  // Update the same person's row if it already exists (match on Lead ID), else add it.
+  var d = JSON.parse(e.postData.contents);
+  if (!d.leadId) {
+    return ContentService.createTextOutput(JSON.stringify({ ok:false, error:'no leadId' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Find this person's row (match on Lead ID).
   var foundRow = 0;
   if (sheet.getLastRow() > 1) {
     var ids = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
@@ -34,11 +43,30 @@ function doPost(e) {
       if (ids[i][0] === d.leadId) { foundRow = i + 2; break; }
     }
   }
+
+  // A button click (WhatsApp community / Know More) — stamp the right column.
+  if (d.action) {
+    var col = d.action === 'joined_community' ? 7
+            : d.action === 'know_more'       ? 8 : 0;
+    if (col) {
+      if (!foundRow) { sheet.appendRow([d.leadId,'','','','','','','']); foundRow = sheet.getLastRow(); }
+      sheet.getRange(foundRow, col).setValue(new Date());
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok:true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // A normal lead — write columns 1-6, leaving the two click columns untouched.
+  var row = [d.leadId, d.name, d.phone, d.city, d.status, d.score];
   if (foundRow) sheet.getRange(foundRow, 1, 1, row.length).setValues([row]);
   else sheet.appendRow(row);
 
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
+  return ContentService.createTextOutput(JSON.stringify({ ok:true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok:true, message:'ReMind endpoint is live' }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 ```
@@ -63,8 +91,13 @@ Paste that `/exec` URL back to me and I'll drop it into the page. (Or, if you pr
 do it yourself: open `index.html`, find `const SHEETS_ENDPOINT = '';` near the bottom,
 and put the URL between the quotes.)
 
-That's it — every completed (and partial) check-in will then appear as a row in your
-**Leads** tab, with name, WhatsApp number, city, their Mind Score and answers.
+That's it — every completed check-in appears as a row in your **Leads** tab with:
+**Lead ID · Name · WhatsApp · City · Status · Score · Joined Community · Clicked Know More**.
+
+The last two columns get a timestamp the moment that person taps **Join Community**
+(the WhatsApp button) or **Know More**. To count them, just filter/COUNTA those columns.
+Note: this records the *click*. The true WhatsApp-group size is the member count shown
+inside the group itself, and confirmed ReMind registrations are counted on my-stree.com.
 
 ---
 
