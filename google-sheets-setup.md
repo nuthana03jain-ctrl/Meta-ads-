@@ -18,6 +18,13 @@ function out(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Keep only digits and drop a leading 91 country code (so numbers store as 10 digits).
+function cleanPhone(p) {
+  var digits = String(p || '').replace(/\D/g, '');   // strip +, spaces, dashes
+  if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+  return digits;
+}
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
@@ -61,7 +68,7 @@ function doPost(e) {
   }
 
   // A normal lead — write columns 1-6.
-  var row = [d.leadId, d.name, d.phone, d.city, d.status, d.score];
+  var row = [d.leadId, d.name, cleanPhone(d.phone), d.city, d.status, d.score];
   if (foundRow) sheet.getRange(foundRow, 1, 1, row.length).setValues([row]);
   else { sheet.appendRow(row); foundRow = sheet.getLastRow(); }
 
