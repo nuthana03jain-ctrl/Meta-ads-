@@ -1000,19 +1000,26 @@ function submitLead(lead){
    Fires alongside the link opening in a new tab, so it doesn't block navigation. */
 function trackAction(action){
   if(!state.leadId) return;
-  const payload = { leadId: state.leadId, action: action, updatedAt: new Date().toISOString() };
+  const payload = JSON.stringify({ leadId: state.leadId, action: action, updatedAt: new Date().toISOString() });
   console.log('[ReMind action]', action, state.leadId);
   if (SHEETS_ENDPOINT) {
+    var sent = false;
+    // sendBeacon survives the page switching to the WhatsApp app on mobile.
     try{
-      fetch(SHEETS_ENDPOINT, { method:'POST', body: JSON.stringify(payload), keepalive:true })
-        .catch(err => console.warn('Action send failed:', err));
-    }catch(err){ console.warn('Action send failed:', err); }
+      if (navigator.sendBeacon) sent = navigator.sendBeacon(SHEETS_ENDPOINT, payload);
+    }catch(err){ sent = false; }
+    if (!sent) {
+      try{
+        fetch(SHEETS_ENDPOINT, { method:'POST', body: payload, keepalive:true })
+          .catch(err => console.warn('Action send failed:', err));
+      }catch(err){ console.warn('Action send failed:', err); }
+    }
   }
   // keep a local copy too
   try{
     const all = JSON.parse(localStorage.getItem('remind_leads') || '[]');
     const i = all.findIndex(l => l.leadId === state.leadId);
-    if(i >= 0){ all[i][action] = payload.updatedAt; localStorage.setItem('remind_leads', JSON.stringify(all)); }
+    if(i >= 0){ all[i][action] = new Date().toISOString(); localStorage.setItem('remind_leads', JSON.stringify(all)); }
   }catch(err){}
 }
 
