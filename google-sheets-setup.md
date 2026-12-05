@@ -30,14 +30,11 @@ function doPost(e) {
   var sheet = ss.getSheetByName('Leads') || ss.insertSheet('Leads');
 
   var headers = ['Lead ID','Name','WhatsApp','City','Status','Score',
-                 'Joined Community','Clicked Know More',
-                 'Joined Community At','Know More Clicked At'];
+                 'Joined Community','Clicked Know More'];
   if (sheet.getLastRow() === 0) sheet.appendRow(headers);
   // Make sure the click-tracking headers exist (for sheets made before this update)
-  if (sheet.getRange(1, 7).getValue()  === '') sheet.getRange(1, 7).setValue('Joined Community');
-  if (sheet.getRange(1, 8).getValue()  === '') sheet.getRange(1, 8).setValue('Clicked Know More');
-  if (sheet.getRange(1, 9).getValue()  === '') sheet.getRange(1, 9).setValue('Joined Community At');
-  if (sheet.getRange(1, 10).getValue() === '') sheet.getRange(1, 10).setValue('Know More Clicked At');
+  if (sheet.getRange(1, 7).getValue() === '') sheet.getRange(1, 7).setValue('Joined Community');
+  if (sheet.getRange(1, 8).getValue() === '') sheet.getRange(1, 8).setValue('Clicked Know More');
 
   if (!e || !e.postData || !e.postData.contents) return out({ ok:false, error:'no data' });
 
@@ -53,16 +50,13 @@ function doPost(e) {
     }
   }
 
-  // A button click (WhatsApp community / Know More) — mark "Clicked" + a timestamp.
+  // A button click (WhatsApp community / Know More) — mark that column "Clicked".
   if (d.action) {
-    var statusCol = d.action === 'joined_community' ? 7
-                  : d.action === 'know_more'       ? 8 : 0;
-    var timeCol   = d.action === 'joined_community' ? 9
-                  : d.action === 'know_more'       ? 10 : 0;
-    if (statusCol) {
-      if (!foundRow) { sheet.appendRow([d.leadId,'','','','','','No click','No click','','']); foundRow = sheet.getLastRow(); }
-      sheet.getRange(foundRow, statusCol).setValue('Clicked');
-      sheet.getRange(foundRow, timeCol).setValue(new Date());
+    var col = d.action === 'joined_community' ? 7
+            : d.action === 'know_more'       ? 8 : 0;
+    if (col) {
+      if (!foundRow) { sheet.appendRow([d.leadId,'','','','','','No click','No click']); foundRow = sheet.getLastRow(); }
+      sheet.getRange(foundRow, col).setValue('Clicked');
     }
     return out({ ok:true });
   }
@@ -105,12 +99,10 @@ do it yourself: open `index.html`, find `const SHEETS_ENDPOINT = '';` near the b
 and put the URL between the quotes.)
 
 That's it — every completed check-in appears as a row in your **Leads** tab with:
-**Lead ID · Name · WhatsApp · City · Status · Score · Joined Community · Clicked Know More ·
-Joined Community At · Know More Clicked At**.
+**Lead ID · Name · WhatsApp · City · Status · Score · Joined Community · Clicked Know More**.
 
-Columns **G/H** read **"Clicked"** or **"No click"** (easy to filter/COUNTIF), and columns
-**I/J** record the exact date-and-time of each click. Both are set the moment that person
-taps **Join Community** (the WhatsApp button) or **Know More**.
+Columns **G/H** read **"Clicked"** or **"No click"** (easy to filter/COUNTIF). They are set
+the moment that person taps **Join Community** (the WhatsApp button) or **Know More**.
 Note: this records the *click*. The true WhatsApp-group size is the member count shown
 inside the group itself, and confirmed ReMind registrations are counted on my-stree.com.
 
