@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin claude/sleepy-maxwell-1zk1a0)",
+      "Bash(git push origin claude/sleepy-maxwell-1zk1a0:*)",
+      "Bash(git push -u origin claude/sleepy-maxwell-1zk1a0)"
+    ]
+  }
+}
