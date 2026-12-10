@@ -299,27 +299,24 @@
   .score-pill strong{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
   .score-pill span{opacity:.6;font-size:14px}
   .done p{color:var(--plum-soft);font-size:clamp(16px,2vw,19px);max-width:46ch;margin:0 auto 14px}
-  .result-personal{font-weight:600;color:var(--burgundy)!important}
   /* About ReMind card */
-  .about-remind{max-width:460px;margin:24px auto 0;background:var(--rose-tint);
-    border-radius:20px;padding:22px 22px 20px;text-align:center}
+  .about-remind{max-width:460px;margin:18px auto 0;background:var(--rose-tint);
+    border-radius:20px;padding:16px;text-align:center}
   .about-eyebrow{color:var(--gold)!important;font-size:12px!important;letter-spacing:.1em;
     text-transform:uppercase;font-weight:700;margin:0 auto 8px!important}
   .about-text{color:var(--plum-soft)!important;font-size:15px!important;max-width:42ch;
-    margin:0 auto 16px!important;line-height:1.5}
+    margin:0 auto 12px!important;line-height:1.4}
   .about-text strong{color:var(--plum)}
-  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto}
-  .stat{background:#fff;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:2px;align-items:center}
+  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 auto}
+  .stat{background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px;align-items:center}
   .stat strong{font-family:'Playfair Display',serif;font-size:21px;color:var(--burgundy);line-height:1}
   .stat span{font-size:12px;color:var(--plum-soft);line-height:1.25}
-  .about-note{color:var(--plum)!important;font-size:12.5px!important;margin:14px auto 0!important;font-weight:600}
+  .about-note{color:var(--plum)!important;font-size:12.5px!important;margin:10px auto 0!important;font-weight:600}
 
-  .done .cta-row{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:30px}
+  .done .cta-row{display:flex;flex-direction:column;align-items:center;margin-top:24px}
   .done .cta-row .btn{width:100%;max-width:360px}
   .cta-hint{text-align:center;font-size:13px;color:#8a7f82;margin:10px 0 0;line-height:1.4}
   .cta-hint strong{color:#6E1D2E;font-weight:600}
-  .wa-icon{width:21px;height:21px;flex:none}
-  .btn-know{font-size:16px;font-weight:600;padding:14px 26px}
   .done .fineprint{font-size:13px;color:var(--plum-soft);opacity:.85;max-width:44ch;margin:24px auto 0;line-height:1.5}
 
   .reassure{
@@ -592,29 +589,23 @@
       <!-- Shown after the score is revealed -->
       <div class="result-after" id="result-after" style="display:none">
         <p id="result-message">Your result message.</p>
-        <p id="result-personal" class="result-personal">Personal line.</p>
 
-        <!-- Primary actions, right under the result -->
+        <p class="cta-hint">Ready to make a little more time for your mind? <strong>A no-cost pilot for women.</strong></p>
         <div class="cta-row">
-          <a class="btn btn-primary btn-cta" id="community-btn" href="https://chat.whatsapp.com/F7XVynwxjwn57cFhH7vuRa?s=cl&amp;p=a&amp;iam=2" onclick="trackAction('joined_community'); return openWhatsApp(this.href);">
-            <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/></svg>
-            Join Community
-          </a>
-          <a class="btn btn-ghost btn-know" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener" onclick="trackAction('know_more')">Know More &nbsp;→</a>
+          <a class="btn btn-primary btn-cta" id="register-btn" href="https://my-stree.com/remind/#signup" target="_blank" rel="noopener" onclick="trackAction('know_more')">Register Now</a>
         </div>
-        <p class="cta-hint">You'll be taken to WhatsApp — tap <strong>Join</strong> to enter the group.</p>
 
         <!-- About the program -->
         <div class="about-remind">
           <p class="about-eyebrow">About ReMind</p>
-          <p class="about-text">A <strong>6-week cognitive wellness program for women</strong> — short videos, simple WhatsApp activities and live group sessions to help you feel sharper, calmer and more focused, with a supportive community alongside you.</p>
+          <p class="about-text">A <strong>6-week cognitive wellness program for women</strong> to practice memory and focus with a supportive community.</p>
           <div class="about-stats">
             <div class="stat"><strong>6</strong><span>weeks · 6 focus areas</span></div>
             <div class="stat"><strong>18</strong><span>short videos</span></div>
             <div class="stat"><strong>18</strong><span>WhatsApp activities</span></div>
             <div class="stat"><strong>Live</strong><span>group sessions</span></div>
           </div>
-          <p class="about-note">A no-cost pilot for women in Bengaluru.</p>
+          <p class="about-note">For women in Bengaluru.</p>
         </div>
 
         <p class="fineprint">This is a fun self-check, not a medical assessment.</p>
@@ -680,23 +671,15 @@ const state = {
 const SCORED_IDS = ['q1','q2','q3','q4'];
 const POINTS = [2.5, 2, 1, 0];   // A, B, C, D
 
+// Half-point scores stay in the current band until the next band starts.
 const BANDS = [
-  { min:9, title:'Amazing Mind',
-    msg:"Wow, your mind is in great shape! ReMind can help you keep it that way, with fun brain games, simple strategies and a supportive community. Want to join us?" },
-  { min:6, title:'Doing Well',
-    msg:"You're doing well! Like most of us, you have a few busy-brain moments. ReMind gives you easy tools to feel sharper every day. Come join us!" },
-  { min:3, title:'Room to Grow',
-    msg:"Life can get busy, and your mind feels it sometimes. That's very common! ReMind is designed for exactly this. Let's grow together." },
-  { min:0, title:'ReMind Is for You',
-    msg:"Don't worry, you're not alone. Many women feel this way. ReMind is made just for you, with gentle support, simple strategies and expert guidance. We'd love to have you." },
+  { min:8, title:"Finding your rhythm",
+    msg:"Your answers suggest that everyday tasks, small decisions, and remembering new information generally feel manageable. Take a moment to notice what supports that rhythm and make time for it." },
+  { min:5, title:"Some days click, some days pile up",
+    msg:"Your answers suggest a mix. Some things come easily, while others take more effort, especially when several demands compete for your attention. Notice what helps on the days things feel easier." },
+  { min:0, title:"A lot on your mind",
+    msg:"Your answers suggest that keeping track of tasks, making small decisions, or remembering new things can take extra effort. Try writing down the next thing you need to do so there’s one less thing to hold in your head." },
 ];
-
-const PERSONAL = {
-  'Memory':    'And yes, we have a full week on memory!',
-  'Focus':     "You'll love our focus games and strategies!",
-  'Calm mind': "We've got plenty to help you feel calmer!",
-  'Sleep':     'We cover sleep too, in our final week!',
-};
 
 function computeScore(){
   let total = 0;
@@ -880,11 +863,6 @@ function showLockedResult(){
   document.getElementById('score-num').textContent      = fmtScore(state.score);
   document.getElementById('result-message').textContent = band.msg;
 
-  const personal = PERSONAL[state.answers['q5']] || '';
-  const pEl = document.getElementById('result-personal');
-  pEl.textContent = personal;
-  pEl.style.display = personal ? '' : 'none';
-
   // Gauge starts empty; it fills in on reveal
   document.getElementById('gauge-fill').style.strokeDashoffset = GAUGE_LEN;
 
@@ -999,33 +977,15 @@ function submitLead(lead){
   }
 }
 
-/* Open the WhatsApp group invite reliably.
-   Meta reel ads open this page inside the Instagram/Facebook in-app browser, which
-   sometimes hands the invite to WhatsApp WITHOUT landing on the group. Forcing the
-   navigation on the TOP-level window (breaking out of the nested webview) makes the
-   group open consistently. Returns false so the anchor's own navigation doesn't also
-   fire; if anything throws, returns true so the plain href still works as a fallback. */
-function openWhatsApp(url){
-  try{
-    if (window.top && window.top !== window.self){
-      try{ window.top.location.href = url; return false; }catch(e){ /* cross-origin frame */ }
-    }
-    window.location.href = url;
-    return false;
-  }catch(err){
-    return true; // let the <a href> handle it
-  }
-}
-
-/* Record a button click (WhatsApp community / Know More) against this lead's row.
-   Fires alongside the link opening in a new tab, so it doesn't block navigation. */
+/* Record a registration link click against this lead's row.
+   Keep the existing action name for the Google Sheets integration. */
 function trackAction(action){
   if(!state.leadId) return;
   const payload = JSON.stringify({ leadId: state.leadId, action: action, updatedAt: new Date().toISOString() });
   console.log('[ReMind action]', action, state.leadId);
   if (SHEETS_ENDPOINT) {
     var sent = false;
-    // sendBeacon survives the page switching to the WhatsApp app on mobile.
+    // Keep delivery active if the visitor leaves the results page.
     try{
       if (navigator.sendBeacon) sent = navigator.sendBeacon(SHEETS_ENDPOINT, payload);
     }catch(err){ sent = false; }
